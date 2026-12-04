@@ -45,6 +45,9 @@
 </head>
 <body class="h-full flex flex-col overflow-hidden">
 
+    <!-- 🔧 [패치] 학생(플레이어) 폰용 토스트 알림: 기존 알림 박스는 GM 패널 안에 있어서 폰에서는 보이지 않았음 -->
+    <div id="player-toast" class="hidden"></div>
+
     <!-- TOP NAVIGATION BAR (Optimized for Mobile viewports to prevent wrapping/overlapping) -->
     <header class="bg-slate-900 border-b border-slate-800 px-4 lg:px-6 py-3 lg:py-4 flex flex-wrap gap-2 items-center justify-between shrink-0">
         <div class="flex items-center space-x-2 lg:space-x-3">
@@ -63,19 +66,19 @@
         <div class="flex items-center gap-1.5 lg:gap-3 flex-wrap">
             <div id="view-mode-controls" class="flex bg-slate-800 p-0.5 rounded-lg border border-slate-700 text-[10px] lg:text-xs shrink-0">
                 <button id="btn-mode-player" onclick="setViewMode('PLAYER')" class="px-3 py-1 rounded text-xs font-semibold transition bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700">📱 플레이어</button>
-                <!-- 🛡️ [FIX]: GM button is CSS-hidden on mobile widths (real student phones) so it can never be tapped
-                     into accidentally. Desktop/GM devices (lg breakpoint+) always see it. -->
+                <!-- GM button is CSS-hidden on mobile widths (real student phones) -->
                 <button id="btn-mode-gm" onclick="setViewMode('GM')" class="hidden lg:inline-block px-3 py-1 rounded text-xs font-bold transition bg-cyan-600 text-slate-950">👑 GM 상황실</button>
             </div>
-            
+
             <div id="nfc-status-badge" class="flex items-center space-x-1.5 px-2 py-1 rounded-full bg-slate-800 text-[10px] lg:text-xs border border-amber-500/10 shrink-0">
                 <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="nfc-status-dot"></span>
                 <span class="text-slate-300" id="nfc-status-text">동기화 대기 중</span>
             </div>
-            <button onclick="toggleSetupModal(true)" class="bg-cyan-600 hover:bg-cyan-500 text-slate-950 px-2 py-1 rounded-lg text-[10px] lg:text-xs font-bold transition flex items-center gap-1 neon-glow-cyan shrink-0">
+            <!-- 🔧 [패치] 세팅 관리 / 채널 이동 버튼: 폰(lg 미만)에서는 숨김 → 학생이 실수로 채널을 바꿀 수 없음 -->
+            <button onclick="toggleSetupModal(true)" class="hidden lg:flex bg-cyan-600 hover:bg-cyan-500 text-slate-950 px-2 py-1 rounded-lg text-[10px] lg:text-xs font-bold transition items-center gap-1 neon-glow-cyan shrink-0">
                 ⚙️ 세팅 관리
             </button>
-            <button onclick="leaveRoom()" class="text-[10px] lg:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg border border-slate-700 shrink-0">채널 이동</button>
+            <button onclick="leaveRoom()" class="hidden lg:inline-block text-[10px] lg:text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded-lg border border-slate-700 shrink-0">채널 이동</button>
         </div>
     </header>
 
@@ -93,27 +96,27 @@
 
     <!-- MAIN WORKSPACE -->
     <main class="flex-1 flex overflow-hidden lg:flex-row flex-col">
-        
+
         <!-- LEFT PANEL: MOBILE DEVICE SCREEN SIMULATION (THE PLAYER CONSOLE) -->
         <section id="left-panel" class="lg:w-[450px] w-full border-r border-slate-800 bg-slate-950 flex flex-col p-3 lg:p-4 shrink-0 overflow-y-auto">
             <div class="text-center mb-2 lg:block hidden">
                 <span class="text-xs text-slate-500 uppercase tracking-widest font-bold">플레이어 모바일 콘솔 화면</span>
             </div>
-            
+
             <!-- Phone Container Simulated Frame -->
             <div class="flex-1 bg-transparent lg:bg-slate-900 lg:rounded-[2.5rem] p-0 lg:p-4 lg:border-[6px] border-0 lg:border-slate-800 flex flex-col relative lg:shadow-2xl overflow-hidden max-w-sm mx-auto w-full h-full">
                 <!-- Phone Notch -->
                 <div class="hidden lg:block absolute top-0 left-1/2 -translate-x-1/2 w-32 h-5 bg-slate-800 rounded-b-xl z-20"></div>
-                
+
                 <!-- Screen Content (Dynamic Screens) -->
                 <div class="flex-1 lg:rounded-[1.8rem] rounded-2xl bg-slate-950 p-3 lg:p-4 lg:pt-6 pt-4 overflow-y-auto flex flex-col relative transition-all duration-300" id="mobile-screen">
-                    
+
                     <!-- SCREEN 1: LOBBY & REGISTRATION (Default) -->
                     <div id="screen-lobby" class="flex-1 flex flex-col justify-between h-full">
                         <div class="text-center py-1">
                             <span class="text-2xl animate-bounce inline-block">🚀</span>
                             <h2 class="scifi-font text-base lg:text-lg font-bold text-cyan-400 mt-0.5">대기실 준비 중</h2>
-                            <p class="text-[10px] lg:text-[11px] text-slate-400 mt-0.5">자신의 명찰 배지(NFC)를 태그하여 마스터 정식 서명을 확보하세요.</p>
+                            <p class="text-[10px] lg:text-[11px] text-slate-400 mt-0.5">자신의 명찰 배지(NFC)를 태그하여 출석을 등록하세요. 역할은 게임이 시작되면 공개됩니다.</p>
                         </div>
 
                         <!-- Card displaying active scanning instructions -->
@@ -123,7 +126,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5.07 8.31l3.58-3.58m0 0A13.916 13.916 0 0112 3a13.916 13.916 0 014.35 1.73l3.58 3.58M4 20h4" />
                                 </svg>
                             </div>
-                            <h3 class="text-[11px] font-semibold text-slate-200">역할 수령용 NFC 스캔</h3>
+                            <h3 class="text-[11px] font-semibold text-slate-200">출석 등록용 NFC 스캔</h3>
                             <p class="text-[9px] text-slate-400">지정된 플레이어 NFC에 스마트폰을 태그하거나 우측 콘솔에서 '플레이어 고유 NFC 배지'를 선택하세요.</p>
                         </div>
 
@@ -143,7 +146,6 @@
                             🤖 가상 대원 일괄 준비 (혼자 테스트용)
                         </button>
 
-                        <!-- 🛡️ [SECURITY UPDATE]: Start Button removed from players device, replaced with status message -->
                         <div id="lobby-gm-waiting-msg" class="mt-3 text-center text-[11px] text-amber-500 font-semibold animate-pulse shrink-0 py-2 bg-slate-900/80 rounded-lg border border-slate-800">
                             📡 대원들의 NFC 스캔 등록을 대기 중...
                         </div>
@@ -253,7 +255,7 @@
 
         <!-- RIGHT PANEL: GAME MASTER MANAGEMENT, PHYSICAL NFC WRITER, & TAG SIMULATOR DOCK -->
         <section id="gm-panel" class="flex-1 bg-slate-900 overflow-y-auto p-5 flex flex-col">
-            
+
             <!-- Quick Alert Message Box for Web Notifications -->
             <div id="system-alert-box" class="mb-4 hidden bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 flex items-start space-x-2 text-xs text-cyan-300">
                 <span class="text-base">💡</span>
@@ -266,7 +268,7 @@
 
             <!-- TWO COLUMN SUB-LAYOUT -->
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 flex-1">
-                
+
                 <!-- COLUMN 1: VIRTUAL NFC TAG SIMULATION DOCK -->
                 <div class="bg-slate-950/50 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
                     <div>
@@ -283,8 +285,8 @@
                             <div class="flex justify-between items-center mb-1.5">
                                 <h3 class="text-[11px] font-bold text-slate-400 border-l-2 border-cyan-500 pl-1.5 uppercase">1단계: 플레이어 고유 NFC 배지</h3>
                             </div>
-                            
-                            <!-- 👁️ Swap Mode Control toggle added for Solo simulation -->
+
+                            <!-- Swap Mode Control toggle for Solo simulation -->
                             <div class="flex items-center justify-between bg-slate-950 p-1.5 rounded-lg border border-slate-800/80 mb-2">
                                 <span class="text-[9px] text-slate-400 font-bold uppercase">클릭 동작 제어 (솔로 테스트용):</span>
                                 <div class="flex bg-slate-900 rounded p-0.5 text-[8px]" id="dock-action-controls">
@@ -340,7 +342,7 @@
                             <span class="font-bold text-slate-300 scifi-font">GM 스크린 (진행 모니터)</span>
                             <span id="gm-game-state" class="text-cyan-400 font-bold uppercase text-[10px]">대기실 세팅 중</span>
                         </div>
-                        
+
                         <!-- MASTER ACTIONS (D&N SWITCH) -->
                         <div id="gm-master-actions" class="grid grid-cols-2 gap-2">
                             <button onclick="masterTriggerNight()" id="btn-master-night" class="bg-purple-900/60 hover:bg-purple-800 border border-purple-500/40 text-purple-200 py-1.5 rounded text-xs font-bold transition">
@@ -372,7 +374,7 @@
                             </button>
                         </div>
 
-                        <!-- 🚀 [GM DEDICATED START BUTTON]: Exclusively controls flight launch from computer/tablet -->
+                        <!-- 🚀 [GM DEDICATED START BUTTON] -->
                         <div id="gm-lobby-actions" class="mt-2">
                             <button onclick="startGame()" id="btn-gm-start-game" disabled class="w-full bg-slate-800 text-slate-500 py-2.5 rounded text-xs font-bold scifi-font uppercase tracking-wide transition border border-slate-700 cursor-not-allowed">
                                 우주선 비행 개시 (모든 대원 준비 필요)
@@ -456,7 +458,7 @@
                 <h3 class="scifi-font text-sm font-bold text-cyan-400 tracking-wide">단체 게임 세팅 & 인원 조정</h3>
                 <button onclick="toggleSetupModal(false)" class="text-slate-500 hover:text-slate-300 text-lg">✕</button>
             </div>
-            
+
             <div class="p-5 space-y-4 max-h-[450px] overflow-y-auto">
                 <!-- Count of Players -->
                 <div>
@@ -560,16 +562,9 @@
         // Real-time synchronization states
         let roomCode = localStorage.getItem('nfc_room_code') || '';
         // 🛡️ [DEPLOYMENT ISOLATION]: Derive a unique channel namespace from this site's own URL.
-        // Every teacher deploys to a different address (e.g. their own GitHub Pages), so this
-        // automatically separates each deployment's MQTT traffic — two schools can even pick the
-        // same 4-digit room code at the same time and never collide. Zero manual edits needed.
         const SITE_CHANNEL_PREFIX = (() => {
-            // Normalize: strip index.html and trailing slash so /path/, /path, /path/index.html
-            // all map to the same channel — a student typing the full filename must not fork off
-            // into a separate (empty) channel.
             let path = window.location.pathname.replace(/index\.html?$/i, '').replace(/\/+$/, '');
             const raw = (window.location.hostname + path).toLowerCase();
-            // Simple stable hash → short alphanumeric string
             let hash = 0;
             for (let i = 0; i < raw.length; i++) {
                 hash = ((hash << 5) - hash + raw.charCodeAt(i)) | 0;
@@ -577,53 +572,56 @@
             return 'site_' + Math.abs(hash).toString(36);
         })();
         let mqttClient = null;
-        let activePlayer = null; 
+        let activePlayer = null;
         let gameState = "LOBBY"; // LOBBY, IN_GAME, GAMEOVER
-        // 🆕 [DAY/NIGHT CYCLE]: DAY = missions & traps allowed, NIGHT = locked, vote-only
+        // DAY = missions & traps allowed, NIGHT = locked, vote-only
         let dayNightPhase = "DAY";
         let webNfcSupported = false;
         let isMuted = false;
         let audioCtx = null;
-        let isGM = true; // GM 권한 상태 (메인 데스크톱에서 설정 갱신 시 true)
-        
+        let isGM = true; // GM 권한 상태
+        let toastTimer = null;
+
         // Solo sandbox tester variables
         let dockActionMode = "SWAP"; // SWAP (View mode), TAG (Actual NFC simulation)
-        
+
         // Dynamic NFC Action Queue System
         let pendingTagScan = null;
 
         // Mini games local states
         let selectedWireLeft = null;
         let completedConnections = 0;
-        // 🛡️ [FIX]: Track processed mission-completion event IDs to prevent double-counting.
-        // Each device increments its own count then broadcasts a unique ID; other devices check
-        // this set before counting so the same completion isn't added twice.
         const processedMissionEventIds = new Set();
         let simonSequence = [];
         let playerSequence = [];
-        let simonRound = 0; // 🎚️ [DIFFICULTY UP]: tracks how many rounds cleared this mission attempt
+        let simonRound = 0;
         const SIMON_TOTAL_ROUNDS = 3;
-        const SIMON_TOTAL_ROUNDS_IMPOSTOR = 1; // 🆕 [IMPOSTOR DECOY MISSION]: eased target
-        let simonRoundTarget = SIMON_TOTAL_ROUNDS; // set fresh each time loadReactorMission() runs
-        let adminRound = 0; // 🎚️ [DIFFICULTY UP]: tracks card-swipe rounds cleared this mission attempt
+        const SIMON_TOTAL_ROUNDS_IMPOSTOR = 1;
+        let simonRoundTarget = SIMON_TOTAL_ROUNDS;
+        let adminRound = 0;
         const ADMIN_TOTAL_ROUNDS = 3;
-        const ADMIN_TOTAL_ROUNDS_IMPOSTOR = 1; // 🆕 [IMPOSTOR DECOY MISSION]: eased target
-        let adminRoundTarget = ADMIN_TOTAL_ROUNDS; // set fresh each time loadAdminMission() runs
-        // 🆕 [NEW MISSION]: Oxygen Generator Room — memorize a number code then enter it in order
+        const ADMIN_TOTAL_ROUNDS_IMPOSTOR = 1;
+        let adminRoundTarget = ADMIN_TOTAL_ROUNDS;
         let oxygenRound = 0;
         const OXYGEN_TOTAL_ROUNDS = 3;
-        const OXYGEN_TOTAL_ROUNDS_IMPOSTOR = 1; // 🆕 [IMPOSTOR DECOY MISSION]: eased target
-        let oxygenRoundTarget = OXYGEN_TOTAL_ROUNDS; // set fresh each time loadOxygenMission() runs
+        const OXYGEN_TOTAL_ROUNDS_IMPOSTOR = 1;
+        let oxygenRoundTarget = OXYGEN_TOTAL_ROUNDS;
         let oxygenCode = [];
         let oxygenInput = [];
-        // 🆕 [TRAP COOLDOWN]: Impostor must wait this long after planting a trap before planting another
         const TRAP_COOLDOWN_SEC = 40;
-        let trapCooldownUntil = 0; // epoch ms; 0 means no cooldown active
-        // 🆕 [IMPOSTOR DECOY MISSION]: when set, the current mission-arena session is the impostor
-        // disguising as a crewmate — success plants a trap at this station instead of counting toward repairs.
-        // null = normal crewmate repair session.
+        let trapCooldownUntil = 0;
         let impostorDecoyStationId = null;
         let swipeStart = 0;
+
+        // 🔧 [패치] 내 플레이어 객체를 항상 최신 config.players 기준으로 다시 찾는 헬퍼.
+        // STATE_SYNC / GAME_START 등으로 config.players 배열이 통째로 교체되면 activePlayer가 옛날 객체를
+        // 가리켜서 역할이 "갑자기 바뀌어 보이는" 문제가 있었음.
+        function resyncActivePlayer() {
+            const id = localStorage.getItem('nfc_active_player_id') || (activePlayer ? activePlayer.id : null);
+            if (!id) return;
+            const found = config.players.find(p => p.id === id);
+            if (found) activePlayer = found;
+        }
 
         // Helper to map system station names to Korean
         function getStationName(stationId) {
@@ -636,16 +634,13 @@
             return map[stationId] || stationId;
         }
 
-        // View Mode Switcher: PLAYER vs GM (Optimized to secure host privileges)
+        // View Mode Switcher: PLAYER vs GM
         function setViewMode(mode) {
             const gmPanel = document.getElementById('gm-panel');
             const leftPanel = document.getElementById('left-panel');
             const btnPlayer = document.getElementById('btn-mode-player');
             const btnGm = document.getElementById('btn-mode-gm');
 
-            // 🛡️ [FIX]: Style buttons via classList instead of overwriting className wholesale —
-            // btn-mode-gm carries a permanent "hidden lg:inline-block" responsive class (mobile lockout)
-            // that a full className overwrite would silently erase on every mode switch.
             const activeCls = ["bg-cyan-600", "text-slate-950"];
             const inactiveCls = ["bg-slate-800", "text-slate-400", "border", "border-slate-700", "hover:bg-slate-700"];
             const baseCls = ["px-3", "py-1", "rounded", "text-xs", "font-bold", "transition"];
@@ -724,13 +719,13 @@
             }
 
             static playSuccess() {
-                this.playBeep(523.25, 'triangle', 0.1); 
-                setTimeout(() => this.playBeep(659.25, 'triangle', 0.1), 100); 
-                setTimeout(() => this.playBeep(783.99, 'triangle', 0.12), 200); 
+                this.playBeep(523.25, 'triangle', 0.1);
+                setTimeout(() => this.playBeep(659.25, 'triangle', 0.1), 100);
+                setTimeout(() => this.playBeep(783.99, 'triangle', 0.12), 200);
             }
 
             static playError() {
-                this.playBeep(180, 'sawtooth', 0.25); 
+                this.playBeep(180, 'sawtooth', 0.25);
             }
 
             static playScream() {
@@ -755,7 +750,6 @@
                     const parsed = JSON.parse(saved);
                     config.players = parsed.players;
                     config.impostorCount = parsed.impostorCount;
-                    // 🛡️ [FIX]: Guard against corrupted/zero/NaN totalRequired causing instant-win bug
                     const loadedTotal = parseInt(parsed.totalRequired);
                     config.missions.totalRequired = (Number.isFinite(loadedTotal) && loadedTotal > 0) ? loadedTotal : 40;
                     return true;
@@ -776,7 +770,7 @@
             renderSimulatedPlayersDock();
             updateNfcWriterSelectOptions();
             updateNfcWritePreview();
-            
+
             // Auto responsive view detection
             if (window.innerWidth < 1024) {
                 setViewMode('PLAYER');
@@ -784,20 +778,22 @@
                 setViewMode('GM');
             }
 
-            // 📡 [CRITICAL MULTI-BROWSER PATCH]: Extract tag and room parameter from scanned URL
+            // 📡 Extract tag and room parameter from scanned URL
             const urlParams = new URLSearchParams(window.location.search);
             const tagParam = urlParams.get('tag');
             const roomParam = urlParams.get('room');
 
-            // 📡 Automatically recover and save roomCode across sandboxed iOS Safari environments
             if (roomParam) {
+                // 🔧 [패치] 방 코드가 바뀌었으면 이전 판의 플레이어 등록 정보를 버림 (다른 판의 옛 정보로 복구되는 것 방지)
+                if (roomParam !== localStorage.getItem('nfc_room_code')) {
+                    localStorage.removeItem('nfc_active_player_id');
+                }
                 roomCode = roomParam;
                 localStorage.setItem('nfc_room_code', roomCode);
             }
 
             if (tagParam) {
                 pendingTagScan = tagParam;
-                // Clear query parameters from address bar to prevent double triggers on refreshes
                 window.history.replaceState({}, document.title, window.location.pathname);
             }
 
@@ -806,15 +802,11 @@
                 document.getElementById('room-selection-modal').classList.add('hidden');
                 initMqttSync();
             } else {
-                // 🛡️ [FIX]: Recover activePlayer here too — without a room code there's no STATE_SYNC
-                // to do this recovery for us, so a pending mission tag would otherwise run with a null
-                // activePlayer and silently fall through to spectator mode.
                 const savedPlayerIdOffline = localStorage.getItem('nfc_active_player_id');
                 if (savedPlayerIdOffline) {
                     activePlayer = config.players.find(p => p.id === savedPlayerIdOffline) || activePlayer;
                 }
 
-                // Offline mode fallback: trigger actions immediately
                 if (pendingTagScan) {
                     const tag = pendingTagScan;
                     pendingTagScan = null;
@@ -830,7 +822,7 @@
             if (!roomCode) return;
 
             const clientId = 'nsc_client_' + Math.random().toString(16).substr(2, 6);
-            
+
             mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
                 clientId: clientId,
                 clean: true,
@@ -844,14 +836,13 @@
             mqttClient.on('connect', () => {
                 statusText.textContent = `채널 연결: ${roomCode}`;
                 statusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
-                
-                mqttClient.subscribe(`nfc_space_crew/${SITE_CHANNEL_PREFIX}/rooms/${roomCode}/events`);
-                
-                // Request current room state from GM Master
+
+                // 🔧 [패치] QoS 1: 이벤트 유실을 줄여 덫/사망 이벤트를 개별 이벤트로 안전하게 전달
+                mqttClient.subscribe(`nfc_space_crew/${SITE_CHANNEL_PREFIX}/rooms/${roomCode}/events`, { qos: 1 });
+
                 publishSyncEvent('REQUEST_STATE', {});
             });
 
-            // 🛡️ [FIX]: Track disconnect/reconnect so publishSyncEvent's .connected guard fires correctly
             mqttClient.on('reconnect', () => {
                 statusText.textContent = "재연결 중...";
                 statusDot.className = "w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse";
@@ -880,8 +871,6 @@
         // Broadcaster for channel messages
         function publishSyncEvent(type, data) {
             if (!mqttClient || !roomCode) return;
-            // 🛡️ [FIX]: Check the actual connection state — mqtt.connect() returns immediately but
-            // the socket may not be ready yet; publishing before 'connect' fires silently fails.
             if (!mqttClient.connected) {
                 showSystemAlert(`⚠️ [MQTT 미연결] ${type} 이벤트 발행 실패 — 재연결 대기 중`, "error");
                 return;
@@ -889,13 +878,14 @@
             const payload = {
                 type: type,
                 sender: activePlayer ? activePlayer.id : 'HOST',
+                isGM: isGM, // 🔧 [패치] 보낸 기기가 GM인지 표시 → STATE_SYNC는 GM이 보낸 것만 반영
                 timestamp: Date.now(),
                 data: data
             };
             mqttClient.publish(
                 `nfc_space_crew/${SITE_CHANNEL_PREFIX}/rooms/${roomCode}/events`,
                 JSON.stringify(payload),
-                {},
+                { qos: 1 },
                 (err) => {
                     if (err) {
                         showSystemAlert(`⚠️ [MQTT 발행 실패] ${type}: ${err.message}`, "error");
@@ -908,13 +898,12 @@
         function handleReceivedSyncEvent(event) {
             const { type, sender, data } = event;
 
+            // 🔧 [패치] 학생 기기가 보낸 (오래된 수 있는) 전체 상태가 모두의 상태를 덮어쓰지 못하도록 차단
+            if (type === 'STATE_SYNC' && !event.isGM) return;
+
             switch(type) {
                 case 'REQUEST_STATE':
                     if (isGM) {
-                        // 🛡️ [FIX]: If GM itself just reconnected and hasn't recovered its own state yet
-                        // (gameState still "LOBBY" from variable init but game was actually IN_GAME),
-                        // answering immediately would propagate a stale LOBBY state to everyone.
-                        // Only respond if we have at least one player in config — a sign we're properly loaded.
                         if (config.players.length > 0) {
                             publishSyncEvent('STATE_SYNC', {
                                 players: config.players,
@@ -935,15 +924,10 @@
                     config.traps = data.traps;
                     config.deathLogs = data.deathLogs;
 
-                    // 🛡️ [FIX]: Never let a stale STATE_SYNC regress the game to a earlier state.
-                    // If a device reconnects mid-game and sends a LOBBY-state sync (its own gameState
-                    // had reset on reconnect before it recovered), treat it as "bring me up to speed"
-                    // rather than "everyone go back to lobby". Specifically guard IN_GAME → LOBBY rollback
-                    // since that's the one that was causing spontaneous mid-game lobby kicks.
                     const stateOrder = { LOBBY: 0, IN_GAME: 1, GAMEOVER: 2 };
                     const incomingOrder = stateOrder[data.gameState] ?? 0;
                     const currentOrder = stateOrder[gameState] ?? 0;
-                    const allowStateChange = incomingOrder >= currentOrder; // never regress
+                    const allowStateChange = incomingOrder >= currentOrder;
                     if (gameState !== data.gameState && allowStateChange) {
                         gameState = data.gameState;
                         applyGameStateTransitionUI();
@@ -952,21 +936,16 @@
                     renderLobbyPlayerList();
                     renderSimulatedPlayersDock();
                     updateDeathLogsUI();
-                    
-                    // Recover active player session safely across page reloads!
-                    const savedPlayerId = localStorage.getItem('nfc_active_player_id');
-                    if (savedPlayerId) {
-                        activePlayer = config.players.find(p => p.id === savedPlayerId) || activePlayer;
-                    }
-                    
+
+                    resyncActivePlayer();
+
                     if (activePlayer) {
                         updatePlayerConsoleView();
                     }
 
-                    // Process pending queued NFC action once state is fully synced!
                     if (pendingTagScan) {
                         const tagToExecute = pendingTagScan;
-                        pendingTagScan = null; // Flush
+                        pendingTagScan = null;
                         setTimeout(() => {
                             simulateNfcScan(tagToExecute);
                         }, 100);
@@ -974,7 +953,6 @@
                     break;
 
                 case 'PLAYER_READY':
-                    // 🛡️ [FIX]: Every device reflects this directly — no GM gatekeeper required
                     const readyPlayer = config.players.find(p => p.id === data.playerId);
                     if (readyPlayer) {
                         readyPlayer.isReady = true;
@@ -987,31 +965,34 @@
                     gameState = 'IN_GAME';
                     config.missions = data.missions;
                     config.players = data.players;
-                    // 🆕 [TRAP COOLDOWN]: Clear any leftover cooldown from a previous round
                     trapCooldownUntil = 0;
-                    // 🆕 [IMPOSTOR DECOY MISSION]: Clear any leftover decoy-mission state from a previous round
                     impostorDecoyStationId = null;
-                    // 🛡️ [FIX]: Clear processed mission event IDs so the new round starts from zero
                     processedMissionEventIds.clear();
-                    // 🆕 [DAY/NIGHT CYCLE]: fresh round always starts in DAY
                     dayNightPhase = "DAY";
                     document.getElementById('mobile-screen').classList.remove('brightness-[0.25]');
+                    // 🔧 [패치] 새 players 배열 기준으로 내 정보를 다시 찾음 → 확정된 진짜 역할이 바로 반영됨
+                    resyncActivePlayer();
                     applyGameStateTransitionUI();
+                    if (activePlayer) {
+                        showSystemAlert(
+                            activePlayer.role === "IMPOSTOR"
+                                ? "🚀 게임 시작! 당신의 역할은 😈 임포스터입니다. 들키지 마세요!"
+                                : "🚀 게임 시작! 당신의 역할은 👨‍🚀 크루원입니다. 미션을 완수하세요!",
+                            activePlayer.role === "IMPOSTOR" ? "error" : "info"
+                        );
+                    }
                     break;
 
                 case 'TRAP_PLACED':
-                    // Kept for backward compatibility — main path now uses STATE_SYNC for reliability
-                    config.traps[data.stationId] = { active: true, placedBy: data.placedBy };
+                    // 🔧 [패치] 이제 덫 설치의 정식 경로 (STATE_SYNC 대신 이 개별 이벤트 사용)
+                    if (config.traps[data.stationId]) {
+                        config.traps[data.stationId] = { active: true, placedBy: data.placedBy };
+                    }
+                    renderSimulatedPlayersDock();
                     break;
 
                 case 'MISSION_COMPLETED':
-                    // 🛡️ [FIX]: Guard against the cascading double-count bug.
-                    // Old approach used Math.max() which caused 28 independent local counters to race,
-                    // making the count explode to ~80%+ instantly when several students finished missions.
-                    // New approach: each event has a unique ID — if we've already counted it (i.e. we're
-                    // the device that completed it), skip. Otherwise add exactly +1.
                     if (data.eventId && processedMissionEventIds.has(data.eventId)) {
-                        // We already counted this one ourselves — skip to avoid double-counting
                         break;
                     }
                     if (data.eventId) processedMissionEventIds.add(data.eventId);
@@ -1031,14 +1012,13 @@
                         activePlayer.isAlive = false;
                     }
 
-                    // 🛡️ [FIX]: The device that triggered this already ran its own death sequence/sound —
-                    // only play it here for everyone else receiving the broadcast
                     const isSelfTrigger = (sender === (activePlayer ? activePlayer.id : null)) && data.victimId === sender;
                     if (!isSelfTrigger) {
                         SoundSynth.playScream();
                         triggerCorpseBroadcast({ victim: v ? v.name : 'Unknown', location: data.location });
                     }
 
+                    resyncActivePlayer();
                     if (activePlayer) updatePlayerConsoleView();
                     updateDeathLogsUI();
                     renderSimulatedPlayersDock();
@@ -1055,8 +1035,6 @@
                         document.getElementById('mobile-screen').classList.remove('brightness-[0.25]');
                         showSystemAlert("☀️ 낮이 밝았습니다! 미션 수행과 덫 설치가 다시 가능합니다.", "info");
                     }
-                    // 🆕 [DAY/NIGHT CYCLE]: Reuse the same UI updater so the GM status readout always matches
-                    // (applyGameStateTransitionUI already calls updatePlayerConsoleView() when activePlayer is set)
                     if (gameState === "IN_GAME") {
                         applyGameStateTransitionUI();
                     } else if (activePlayer) {
@@ -1068,9 +1046,8 @@
                     gameState = "LOBBY";
                     activePlayer = null;
                     localStorage.removeItem('nfc_active_player_id');
-                    initializeDefaultPlayers(config.players.length);
-                    // 🛡️ [FIX]: Reset all mid-game state variables on lobby return so the next round
-                    // never inherits stale values (night lock, cooldowns, orphaned decoy session, event IDs)
+                    // 🔧 [패치] 이름은 유지한 채 초기화 (역할은 게임 시작 때만 정해짐)
+                    initializeDefaultPlayers(config.players.length, true);
                     dayNightPhase = "DAY";
                     document.getElementById('mobile-screen').classList.remove('brightness-[0.25]');
                     trapCooldownUntil = 0;
@@ -1093,11 +1070,14 @@
                 alert("반드시 숫자 4자리를 정확하게 입력해 주십시오.");
                 return;
             }
+            // 🔧 [패치] 다른 방으로 들어가면 이전 방의 플레이어 등록 정보 삭제
+            if (input !== localStorage.getItem('nfc_room_code')) {
+                localStorage.removeItem('nfc_active_player_id');
+            }
             roomCode = input;
             localStorage.setItem('nfc_room_code', roomCode);
             document.getElementById('room-selection-modal').classList.add('hidden');
-            
-            // Connect and check if we have any queued NFC tag scanned prior to room setup
+
             initMqttSync();
         }
 
@@ -1106,7 +1086,6 @@
             const typed = document.getElementById('join-room-code-input').value.trim();
             let code;
             if (typed.length > 0) {
-                // 🆕 [CUSTOM ROOM CODE]: GM typed a code — validate and use it as the new channel number
                 if (typed.length !== 4 || isNaN(typed)) {
                     alert("직접 정하실 경우 숫자 4자리를 정확하게 입력해 주십시오.\n(비워두고 누르면 무작위 번호로 개설됩니다)");
                     return;
@@ -1115,22 +1094,31 @@
             } else {
                 code = Math.floor(1000 + Math.random() * 9000).toString();
             }
+            if (code !== localStorage.getItem('nfc_room_code')) {
+                localStorage.removeItem('nfc_active_player_id');
+            }
             roomCode = code;
             localStorage.setItem('nfc_room_code', roomCode);
             document.getElementById('room-selection-modal').classList.add('hidden');
             initMqttSync();
-            setViewMode('GM'); // Host set to GM Room overview dashboard by default
+            setViewMode('GM');
         }
 
         // Leave current channel cleanly
         function leaveRoom() {
+            // 🔧 [패치] GM만 가능 + 확인창
+            if (!isGM) {
+                showSystemAlert("GM만 채널을 이동할 수 있습니다.", "error");
+                return;
+            }
+            if (!confirm("채널을 나가고 저장된 세팅을 초기화할까요?")) return;
             localStorage.removeItem('nfc_room_code');
             localStorage.removeItem('nfc_active_player_id');
             localStorage.removeItem('nsc_players_config');
             location.reload();
         }
 
-        // 🚀 [FIX]: Actually launch the game — assign roles, reset mission progress, broadcast GAME_START
+        // 🚀 Launch the game — assign roles, reset mission progress, broadcast GAME_START
         function startGame() {
             if (!isGM) {
                 showSystemAlert("GM 상황실에서만 게임을 시작할 수 있습니다.", "error");
@@ -1145,14 +1133,12 @@
                 return;
             }
 
-            // Reset roles then reassign impostors fresh for this round
             config.players.forEach(p => {
                 p.role = "CREWMATE";
                 p.isAlive = true;
             });
 
             let assigned = 0;
-            // 🛡️ [FIX]: Final safety net — never let a 2+ player round start with 0 impostors
             const safeImpostorCount = (totalCount >= 2 && config.impostorCount < 1) ? 1 : config.impostorCount;
             const targetImpostors = Math.min(safeImpostorCount, totalCount - 1);
             while (assigned < targetImpostors) {
@@ -1163,8 +1149,6 @@
                 }
             }
 
-            // Reset mission progress and traps for a clean round start
-            // 🛡️ [FIX]: Guard totalRequired against 0/NaN so the instant-win bug can never recur
             const safeTotal = parseInt(config.missions.totalRequired);
             config.missions.totalRequired = (Number.isFinite(safeTotal) && safeTotal > 0) ? safeTotal : 40;
             config.missions.completedCount = 0;
@@ -1178,12 +1162,11 @@
             config.deathLogs = [];
 
             gameState = "IN_GAME";
-            dayNightPhase = "DAY"; // 🆕 [DAY/NIGHT CYCLE]: fresh round always starts in DAY
+            dayNightPhase = "DAY";
             applyGameStateTransitionUI();
             renderSimulatedPlayersDock();
             updateDeathLogsUI();
 
-            // Broadcast to every connected device so all phones flip to IN_GAME together
             publishSyncEvent('GAME_START', {
                 players: config.players,
                 missions: config.missions
@@ -1202,7 +1185,6 @@
                 gameScreen.classList.remove('hidden');
                 overScreen.classList.add('hidden');
 
-                // 🆕 [DAY/NIGHT CYCLE]: Status readout follows the current phase, not a fixed "in progress" label
                 const gmStateEl = document.getElementById('gm-game-state');
                 if (dayNightPhase === "NIGHT") {
                     gmStateEl.textContent = "🌙 밤 — 투표 진행 중";
@@ -1237,12 +1219,16 @@
             }
         }
 
-        // Setup base default players list (default 24 players, with 4 impostors)
-        function initializeDefaultPlayers(totalCount) {
+        // Setup base default players list.
+        // 🔧 [패치] 역할(임포스터)은 여기서 뽑지 않음 — 기기마다 제각각 뽑혀서 로비에 가짜 역할이 보이던 문제.
+        // 역할은 오직 GM의 startGame()에서만 정해져 GAME_START로 전원에게 동일하게 전달됨.
+        // keepNames=true면 기존 닉네임을 유지한 채 상태만 초기화.
+        function initializeDefaultPlayers(totalCount, keepNames = false) {
+            const prevNames = keepNames ? config.players.map(p => p.name) : [];
             config.players = [];
             const defaultNames = [
-                "레드", "블루", "옐로", "그린", "퍼플", "오렌지", "네이비", "브라운", 
-                "화이트", "블랙", "핑크", "라임", "스카이", "민트", "베이지", "골드", 
+                "레드", "블루", "옐로", "그린", "퍼플", "오렌지", "네이비", "브라운",
+                "화이트", "블랙", "핑크", "라임", "스카이", "민트", "베이지", "골드",
                 "실버", "카키", "올리브", "피치", "로즈", "체리", "레몬", "아쿠아",
                 "그레이", "차콜", "마룬", "인디고", "코랄", "플럼", "티엘", "청록"
             ];
@@ -1250,22 +1236,11 @@
             for (let i = 0; i < totalCount; i++) {
                 config.players.push({
                     id: `PLAYER_${i+1}`,
-                    name: `${defaultNames[i] || '크루'} P${i+1}`,
+                    name: (keepNames && prevNames[i]) ? prevNames[i] : `${defaultNames[i] || '크루'} P${i+1}`,
                     role: "CREWMATE",
                     isAlive: true,
                     isReady: false
                 });
-            }
-
-            // Shuffle & Assign Impostors based on config scale
-            let assigned = 0;
-            const targetImpostors = config.impostorCount;
-            while (assigned < targetImpostors && totalCount > targetImpostors) {
-                const rand = Math.floor(Math.random() * totalCount);
-                if (config.players[rand].role !== "IMPOSTOR") {
-                    config.players[rand].role = "IMPOSTOR";
-                    assigned++;
-                }
             }
 
             config.traps = {
@@ -1279,7 +1254,7 @@
             updateDeathLogsUI();
         }
 
-        // Render Lobby names list (Synchronizes Game Start button states for all devices)
+        // Render Lobby names list
         function renderLobbyPlayerList() {
             const list = document.getElementById('lobby-player-list');
             const readyCountDisp = document.getElementById('lobby-ready-count');
@@ -1296,13 +1271,12 @@
                 li.innerHTML = `
                     <span class="font-medium truncate max-w-[120px]">${p.name}</span>
                     <span class="${p.isReady ? 'text-cyan-400 font-bold' : 'text-slate-600'} text-[10px]">
-                        ${p.isReady ? '✓ 수령 완료' : 'NFC 미인식'}
+                        ${p.isReady ? '✓ 등록 완료' : 'NFC 미인식'}
                     </span>
                 `;
                 list.appendChild(li);
             });
 
-            // 🚀 [CRITICAL FIX]: Synchronize & Update Mobile Simulator "우주선 비행 개시" Button across ALL connected phones!
             const btnStart = document.getElementById('btn-start-game');
             if (btnStart) {
                 if (readyCount >= totalCount && totalCount > 0) {
@@ -1316,7 +1290,6 @@
                 }
             }
 
-            // 🚀 [CRITICAL FIX]: Synchronize & Update Dedicated GM Panel Button for Easy Desktop/Tablet controls
             const btnGmStart = document.getElementById('btn-gm-start-game');
             if (btnGmStart) {
                 if (readyCount >= totalCount && totalCount > 0) {
@@ -1336,19 +1309,19 @@
             const grid = document.getElementById('sim-players-grid');
             if (!grid) return;
             grid.innerHTML = '';
-            
+
             config.players.forEach((p, idx) => {
                 const btn = document.createElement('button');
                 btn.onclick = () => simulateNfcScan(p.id);
                 btn.className = `flex flex-col justify-between bg-slate-900 border ${p.isAlive ? 'border-slate-800 hover:border-cyan-500/50' : 'border-red-950 opacity-60'} p-1.5 rounded text-left transition text-[10px]`;
-                
+
                 let statusText = p.isReady ? '준비완료' : '미스캔';
                 if (gameState !== "LOBBY") {
                     statusText = p.isAlive ? (p.role === 'IMPOSTOR' ? '임포스터' : '크루') : '처치됨';
                 }
 
-                const roleColorClass = p.isAlive ? 
-                    (p.role === 'IMPOSTOR' && gameState !== "LOBBY" ? 'text-red-400 bg-red-950/40' : 'text-cyan-400 bg-cyan-950/40') : 
+                const roleColorClass = p.isAlive ?
+                    (p.role === 'IMPOSTOR' && gameState !== "LOBBY" ? 'text-red-400 bg-red-950/40' : 'text-cyan-400 bg-cyan-950/40') :
                     'text-red-500 bg-slate-950';
 
                 btn.innerHTML = `
@@ -1363,13 +1336,11 @@
                 grid.appendChild(btn);
             });
 
-            // Update GM Stats Counter realtime
             document.getElementById('gm-total-p').textContent = `${config.players.length}명`;
             document.getElementById('gm-total-imp').textContent = `${config.impostorCount}명`;
             document.getElementById('gm-alive-crew').textContent = `${config.players.filter(p => p.role !== 'IMPOSTOR' && p.isAlive).length}명`;
             document.getElementById('gm-completed-missions').textContent = `${config.missions.completedCount}회`;
 
-            // Draw trap indicators in GM simulator
             for (const key in config.traps) {
                 const indicator = document.getElementById('trap-indicator-' + key);
                 if (indicator) {
@@ -1384,29 +1355,37 @@
 
         // CORE NFC DECODER & INTERACTION ROUTER
         function simulateNfcScan(actionTag) {
-            SoundSynth.playBeep(880, 'sine', 0.08); // Scan detection feedback sound
+            SoundSynth.playBeep(880, 'sine', 0.08);
 
-            // Scenario 1: Scanning a Player Badge in Lobby (to register/reveal secret role)
+            // 🔧 [패치] 학생 폰(!isGM)은 '본인 명찰'만 허용.
+            // 다른 대원의 명찰을 찍어서 그 사람의 시점(=역할)을 엿보거나 대신 출석 처리하는 것을 차단.
+            if (!isGM && actionTag.startsWith("PLAYER_")) {
+                const savedId = localStorage.getItem('nfc_active_player_id');
+                if (savedId && savedId !== actionTag) {
+                    showSystemAlert("이미 다른 대원으로 등록된 기기입니다. 본인 명찰이 맞다면 GM에게 초기화를 요청하세요.", "error");
+                    SoundSynth.playError();
+                    return;
+                }
+            }
+
+            // Scenario 1: Lobby
             if (gameState === "LOBBY") {
                 if (actionTag.startsWith("PLAYER_")) {
                     handleLobbyPlayerScan(actionTag);
                 } else {
-                    // 🧪 [SANDBOX UPGRADE]: Allow testing mission mini-games directly in LOBBY for GM testing!
                     if (actionTag.startsWith("Mission")) {
                         openMissionArena(actionTag);
                         showSystemAlert(`${getStationName(actionTag)} 미션을 미리 테스트합니다. 실제 수리 진행도는 게임이 시작된 이후 반영됩니다.`, "info");
                     } else {
-                        showSystemAlert("대기실 상태입니다. 각 참가자의 명찰(NFC)을 차례대로 리드하여 비밀 역할을 수령해 주세요.", "error");
+                        showSystemAlert("대기실 상태입니다. 각 참가자의 명찰(NFC)을 차례대로 리드하여 출석을 등록해 주세요.", "error");
                     }
                 }
                 return;
             }
 
-            // Scenario 2: Scan triggered during active live game
+            // Scenario 2: Active live game
             if (gameState === "IN_GAME") {
-                // If scanned a player badge during active gameplay
                 if (actionTag.startsWith("PLAYER_")) {
-                    // Solo sandbox view swapping feature!
                     if (dockActionMode === "SWAP") {
                         const target = config.players.find(p => p.id === actionTag);
                         if (target) {
@@ -1421,7 +1400,6 @@
                     return;
                 }
 
-                // Mini-Mission Tag Scan (With Ambush Trap logic check!)
                 if (actionTag.startsWith("Mission")) {
                     handleMissionTagScan(actionTag);
                     return;
@@ -1429,7 +1407,7 @@
             }
         }
 
-        // Lobby badge scanning process (Local & Sync modes handled elegantly)
+        // Lobby badge scanning process
         function handleLobbyPlayerScan(playerId) {
             const player = config.players.find(p => p.id === playerId);
             if (!player) return;
@@ -1437,59 +1415,19 @@
             activePlayer = player;
             localStorage.setItem('nfc_active_player_id', player.id);
 
-            // 🛡️ [FIX]: No GM gatekeeper needed — this device marks itself ready directly and broadcasts
             player.isReady = true;
-            showSystemAlert(`${player.name}님의 NFC 정보 식별 성공. 비밀 역할을 확인하세요!`, "info");
+            // 🔧 [패치] 로비에서는 역할을 보여주지 않음 (게임 시작 시 GAME_START로 진짜 역할 공개)
+            showSystemAlert(`✅ ${player.name}님 출석 등록 완료! 게임이 시작되면 역할이 공개됩니다.`, "info");
             SoundSynth.playSuccess();
             renderLobbyPlayerList();
             renderSimulatedPlayersDock();
-            revealSecretRoleScreen(player);
 
             if (roomCode) {
                 publishSyncEvent('PLAYER_READY', { playerId: playerId });
             }
         }
 
-        // Show player secret card
-        function revealSecretRoleScreen(player) {
-            const lobbyScreen = document.getElementById('screen-lobby');
-            const gameScreen = document.getElementById('screen-game');
-            const activeTitle = document.getElementById('game-active-title');
-            const activeDesc = document.getElementById('game-active-desc');
-            const activeIcon = document.getElementById('game-active-icon');
-
-            // View switch
-            lobbyScreen.classList.add('hidden');
-            gameScreen.classList.remove('hidden');
-
-            const nameBadge = document.getElementById('player-name-badge');
-            const roleBadge = document.getElementById('player-role-badge');
-            nameBadge.textContent = player.name;
-
-            if (player.role === "IMPOSTOR") {
-                roleBadge.textContent = "임포스터 (Impostor)";
-                roleBadge.className = "text-xs font-black scifi-font text-red-500 animate-pulse";
-                activeIcon.textContent = "😈";
-                activeTitle.innerHTML = `<span class="text-red-500 font-extrabold text-base">당신은 임포스터입니다!</span>`;
-                activeDesc.innerHTML = `정체를 숨기고 크루원인 척 행동하세요.<br><br><strong class="text-red-400">공격 방법(위장 보수 후 덫 설치):</strong> 미션 구역 스티커(전기 배선실 / 원자로실 / 관리실 데스크 / 산소 발생기실) 중 한 곳에 태그하면 크루원과 같은(단, 더 쉬운) 미니게임이 뜹니다. 성공하면 그 구역에 보이지 않는 덫이 설치되고, 이후 그 구역을 태그하는 크루원이 자동으로 즉시 사망합니다. 실패해도 재시도 대기시간은 그대로 소모됩니다. (시도 후 ${TRAP_COOLDOWN_SEC}초 동안 재시도 불가)`;
-            } else {
-                roleBadge.textContent = "크루원 (Crewmate)";
-                roleBadge.className = "text-xs font-black scifi-font text-emerald-400";
-                activeIcon.textContent = "👨‍🚀";
-                activeTitle.innerHTML = `<span class="text-emerald-400 font-extrabold text-base">당신은 크루원입니다!</span>`;
-                activeDesc.textContent = "우주선 곳곳의 미션 구역(NFC)에 방문하여 스마트폰을 태그한 뒤 할당된 임무를 조속히 정비하여 보수 완수도를 100%까지 채우십시오.";
-            }
-
-            // Seal secret role back to lobby after 6 seconds
-            setTimeout(() => {
-                if (gameState === "LOBBY") {
-                    gameScreen.classList.add('hidden');
-                    lobbyScreen.classList.remove('hidden');
-                }
-            }, 6000);
-        }
-
-        // Active tagging during gameplay — view-swap only (direct badge assassination removed; trap-planting is the sole attack method)
+        // Active tagging during gameplay — view-swap only
         function handleActiveGamePlayerBadgeScan(scannedPlayerId) {
             const scannedPlayer = config.players.find(p => p.id === scannedPlayerId);
             if (!scannedPlayer) return;
@@ -1502,42 +1440,35 @@
 
         // Handles Station Trap placement and detection mechanics!
         function handleMissionTagScan(stationId) {
-            // 🆕 [DAY/NIGHT CYCLE]: Missions and trap-planting are locked during NIGHT — vote is the only option
             if (dayNightPhase === "NIGHT") {
                 showSystemAlert("🌙 지금은 밤입니다. 미션 수행과 덫 설치가 잠겨 있습니다. 모여서 투표를 진행하세요.", "error");
                 return;
             }
 
-            // 🛡️ [FIX]: A null activePlayer while IN_GAME almost always means this device hasn't finished
-            // recovering its session yet (e.g. a fresh page load right after tagging a physical NFC sticker,
-            // before STATE_SYNC has arrived) — NOT genuine spectator mode. Treating it as spectator mode here
-            // was letting impostors slip straight into the real crewmate mission and counting toward repairs
-            // instead of going through the disguise-mission/trap flow. Retry briefly instead of assuming spectator.
             if (!activePlayer && gameState === "IN_GAME") {
                 if (!handleMissionTagScan._retryCount) handleMissionTagScan._retryCount = 0;
-                if (handleMissionTagScan._retryCount < 20) { // up to ~6s of retries (20 * 300ms)
+                if (handleMissionTagScan._retryCount < 20) {
                     handleMissionTagScan._retryCount++;
                     showSystemAlert("📡 세션 동기화 중입니다. 잠시 후 다시 시도합니다...", "info");
                     setTimeout(() => handleMissionTagScan(stationId), 300);
                     return;
                 }
-                // Synced too long with no luck — fall through to spectator mode as a last resort
                 handleMissionTagScan._retryCount = 0;
             } else if (activePlayer) {
                 handleMissionTagScan._retryCount = 0;
             }
 
-            // 🧪 [SANDBOX GUEST EXCEPTION]: If no player is selected (null activePlayer / Spectator mode), allow direct mission entry!
             if (!activePlayer) {
                 openMissionArena(stationId);
                 showSystemAlert(`${getStationName(stationId)} 수리 모드를 관전/시뮬레이션 체험합니다.`, "info");
                 return;
             }
 
-            // IMPOSTOR: Must first pass a disguised version of the mission mini-game before a trap is planted
-            // 🛡️ [FIX]: No GM gatekeeper needed — this device processes its own action and broadcasts the result
+            // 🔧 [패치] 판단 직전에 항상 최신 players 기준으로 내 역할/생존 여부를 다시 확인
+            resyncActivePlayer();
+
+            // IMPOSTOR: disguised mini-game before a trap is planted
             if (activePlayer.role === "IMPOSTOR" && activePlayer.isAlive) {
-                // 🆕 [TRAP COOLDOWN]: Block re-planting until TRAP_COOLDOWN_SEC has passed since the last attempt
                 const now = Date.now();
                 if (now < trapCooldownUntil) {
                     const remainingSec = Math.ceil((trapCooldownUntil - now) / 1000);
@@ -1550,12 +1481,8 @@
                     return;
                 }
 
-                // 🆕 [IMPOSTOR DECOY MISSION]: Cooldown starts the moment the impostor attempts this —
-                // so a failed disguise mission still burns the cooldown and must be retried after it passes.
                 trapCooldownUntil = now + (TRAP_COOLDOWN_SEC * 1000);
 
-                // 🆕 [IMPOSTOR DECOY MISSION]: Enter the same mini-game as crewmates (eased difficulty) as a disguise.
-                // The trap is only planted if the impostor actually clears it — see handleMissionCompletion().
                 impostorDecoyStationId = stationId;
                 openMissionArena(stationId);
                 showSystemAlert(`😈 위장 보수 작업 진입. 미니게임을 성공해야 ${getStationName(stationId)}에 덫이 설치됩니다.`, "error");
@@ -1563,11 +1490,9 @@
             }
 
             // CREWMATE: Check for Trap before starting game
-            // 🛡️ [FIX]: No GM gatekeeper needed — this device processes its own death and broadcasts the result
             if (activePlayer.role === "CREWMATE" && activePlayer.isAlive) {
                 const trapState = config.traps[stationId];
                 if (trapState && trapState.active) {
-                    // Trigger Trap! Crewmate Dies
                     activePlayer.isAlive = false;
                     const log = {
                         victim: activePlayer.name,
@@ -1577,15 +1502,7 @@
                     config.deathLogs.unshift(log);
                     config.traps[stationId] = { active: false, placedBy: null };
 
-                    // 🛡️ [FIX]: Send STATE_SYNC first for reliability, then PLAYER_DIED for the death animation
-                    publishSyncEvent('STATE_SYNC', {
-                        players: config.players,
-                        impostorCount: config.impostorCount,
-                        missions: config.missions,
-                        traps: config.traps,
-                        gameState: gameState,
-                        deathLogs: config.deathLogs
-                    });
+                    // 🔧 [패치] 학생 기기의 STATE_SYNC 방송 제거 — PLAYER_DIED 하나에 traps/deathLogs가 모두 들어있음
                     publishSyncEvent('PLAYER_DIED', {
                         victimId: activePlayer.id,
                         location: getStationName(stationId),
@@ -1602,7 +1519,6 @@
                 }
             }
 
-            // If no trap or player is already dead (ghost can play without traps affecting them)
             openMissionArena(stationId);
         }
 
@@ -1614,14 +1530,7 @@
             const activeDesc = document.getElementById('game-active-desc');
             const activeIcon = document.getElementById('game-active-icon');
 
-            // 🛡️ [FIX]: Previously this forced setViewMode('PLAYER') whenever activePlayer was set, which
-            // also fired when the GM used "시점 전환" (view-swap) on their own desktop — stripping away
-            // the GM panel and the mode-toggle buttons with no way back, freezing the GM out of their own
-            // console. Real student phones already start in PLAYER mode from the responsive check on load
-            // (window.innerWidth < 1024), so this forced switch was never needed for security — only the
-            // GM's own desktop session was getting bitten by it. Mode (isGM) is no longer touched here.
             if (!activePlayer) {
-                // 🛡️ Reset screen layout to Spectator view cleanly to prevent null pointer crashes!
                 if (nameBadge) nameBadge.textContent = "관전 중 (GM 마스터)";
                 if (roleBadge) {
                     roleBadge.textContent = "상황 통제실";
@@ -1630,7 +1539,7 @@
                 if (activeIcon) activeIcon.textContent = "👑";
                 if (activeTitle) activeTitle.innerHTML = `<span class="text-cyan-400 font-bold text-xs">함선 모니터링 가동 중</span>`;
                 if (activeDesc) activeDesc.textContent = "참가자들의 대기 등록, 생존 상황, 밤 소등 선언 및 실시간 미션 복구 진행률을 중앙에서 모니터링하고 제어하십시오.";
-                return; // HALT
+                return;
             }
 
             if (!nameBadge || !roleBadge) return;
@@ -1675,8 +1584,6 @@
             document.getElementById('gm-completed-missions').textContent = `${current}/${total}회`;
 
             if (pct >= 100 && gameState === "IN_GAME") {
-                // 🛡️ [FIX]: Only trigger the win while actually in-game — without this guard, a stale
-                // 100% count could re-fire the gameover screen from the lobby or after a reset.
                 triggerGameOver("CREWMATES_WIN");
             }
         }
@@ -1713,14 +1620,13 @@
                 desc.textContent = "우주선 보수를 방해하고, 크루원 대원들을 보이지 않게 효과적으로 섬멸하여 행성 탈취 임무를 달성했습니다.";
             }
 
-            // Append detailed results info
             config.players.forEach((p, idx) => {
                 const item = document.createElement('div');
                 item.className = "flex justify-between py-1 border-b border-slate-800/50 text-[10px]";
                 item.innerHTML = `
                     <span class="font-semibold text-slate-300">P${idx+1} ${p.name}</span>
                     <span>
-                        역할: <strong class="${p.role === 'IMPOSTOR' ? 'text-red-400' : 'text-emerald-400'}">${p.role}</strong> | 
+                        역할: <strong class="${p.role === 'IMPOSTOR' ? 'text-red-400' : 'text-emerald-400'}">${p.role}</strong> |
                         상태: <strong class="${p.isAlive ? 'text-emerald-400' : 'text-red-500'}">${p.isAlive ? '생존' : '제거됨'}</strong>
                     </span>
                 `;
@@ -1729,26 +1635,22 @@
         }
 
         function confirmResetToLobby() {
-            // 🛡️ [FIX]: Show a confirmation panel instead of immediately resetting — prevents accidental
-            // mid-game wipes that send everyone back to lobby unintentionally.
             const panel = document.getElementById('reset-confirm-panel');
             if (panel) panel.classList.remove('hidden');
         }
 
         // Full reset of states to restart
         function resetToLobby() {
-            // Re-shuffle roles and keep the customized scale of players cleanly in-memory
-            initializeDefaultPlayers(config.players.length);
+            // 🔧 [패치] 닉네임 유지 + 역할은 게임 시작 때 새로 뽑음
+            initializeDefaultPlayers(config.players.length, true);
             saveConfigToLocalStorage();
 
-            // Reset all mid-game state on GM's own device before broadcasting
             dayNightPhase = "DAY";
             document.getElementById('mobile-screen').classList.remove('brightness-[0.25]');
             trapCooldownUntil = 0;
             impostorDecoyStationId = null;
             processedMissionEventIds.clear();
 
-            // Notify everyone of the reset so they go back to the lobby state without refreshes
             publishSyncEvent('GAME_RESET', {});
 
             gameState = "LOBBY";
@@ -1760,14 +1662,12 @@
             renderSimulatedPlayersDock();
             updateNfcWriterSelectOptions();
             updateNfcWritePreview();
-            
+
             showSystemAlert("대기실 상태로 부드럽게 초기화 완료되었습니다.", "info");
         }
 
-        // Impostor kill simulated button helper
         // Realtime balance check for Win/Loss
         function checkGameEndConditions() {
-            // 🛡️ [FIX]: Only evaluate win/loss while the game is actually running
             if (gameState !== "IN_GAME") return;
 
             const aliveImpostors = config.players.filter(p => p.role === "IMPOSTOR" && p.isAlive).length;
@@ -1780,7 +1680,7 @@
             }
         }
 
-        // 🗳️ [VOTE EJECT]: Offline (show-of-hands/verbal) vote — GM enters the agreed result directly
+        // 🗳️ [VOTE EJECT]
         function openVoteEjectPanel() {
             if (!isGM) {
                 showSystemAlert("GM 상황실에서만 투표 결과를 입력할 수 있습니다.", "error");
@@ -1822,7 +1722,6 @@
                 return;
             }
 
-            // No-eject case: tie or majority abstain
             if (!ejectedId) {
                 closeVoteEjectPanel();
                 publishSyncEvent('PHASE_CHANGE', { phase: 'MORNING' });
@@ -1836,7 +1735,6 @@
                 return;
             }
 
-            // 🛡️ GM processes this device's own action directly and broadcasts — consistent with the rest of the game
             ejected.isAlive = false;
             const log = {
                 victim: ejected.name,
@@ -1857,7 +1755,6 @@
             updateDeathLogsUI();
             renderSimulatedPlayersDock();
 
-            // 🆕 [DAY/NIGHT CYCLE]: Only return to DAY if the game isn't over — avoids a flicker before the gameover screen
             const aliveImpostorsAfter = config.players.filter(p => p.role === "IMPOSTOR" && p.isAlive).length;
             const aliveCrewmatesAfter = config.players.filter(p => p.role !== "IMPOSTOR" && p.isAlive).length;
             const gameIsOver = (aliveImpostorsAfter === 0) || (aliveImpostorsAfter >= aliveCrewmatesAfter);
@@ -1880,11 +1777,9 @@
             }
             publishSyncEvent('PHASE_CHANGE', { phase: 'NIGHT' });
             showSystemAlert("🌙 함선에 밤이 선언되었습니다. 미션/덫 설치가 잠겼습니다 — 투표를 진행하세요.", "info");
-            // 🆕 [DAY/NIGHT CYCLE]: Auto-open the vote panel for the GM right away
             openVoteEjectPanel();
         }
 
-        // Master Trigger Morning
         function masterTriggerMorning() {
             if (gameState !== "IN_GAME") {
                 showSystemAlert("게임이 진행 중일 때만 아침을 선언할 수 있습니다.", "error");
@@ -1895,17 +1790,12 @@
             showSystemAlert("함선에 아침이 성공적으로 선언되었습니다.", "info");
         }
 
-        // MINI GAME ARENA LOGIC: see the fuller openMissionArena() definition further below
-        // (kept as a single source of truth — duplicate removed to avoid drift between the two)
-
         // Game 1: Wire Matcher
-        // 🎚️ [DIFFICULTY UP v2]: 5 pairs → 6 pairs, plus an 18s time limit (fail = retry the whole board)
         const WIRE_PAIR_COUNT = 6;
-        // 🆕 [IMPOSTOR DECOY MISSION]: eased pair count when an impostor is using this as a disguise
         const WIRE_PAIR_COUNT_IMPOSTOR = 3;
         const WIRE_TIME_LIMIT_SEC = 18;
         let wireTimerInterval = null;
-        let wireRequiredPairs = WIRE_PAIR_COUNT; // set fresh each time loadWireMission() runs
+        let wireRequiredPairs = WIRE_PAIR_COUNT;
 
         function loadWireMission(container) {
             wireRequiredPairs = impostorDecoyStationId ? WIRE_PAIR_COUNT_IMPOSTOR : WIRE_PAIR_COUNT;
@@ -1917,7 +1807,6 @@
                 { key: 'purple', label: 'PURPLE', cls: 'bg-purple-600' },
                 { key: 'orange', label: 'ORANGE', cls: 'bg-orange-500' }
             ];
-            // 🆕 [IMPOSTOR DECOY MISSION]: only show as many color pairs as required this round
             const wireColors = [...allWireColors].sort(() => Math.random() - 0.5).slice(0, wireRequiredPairs);
             const leftOrder = [...wireColors].sort(() => Math.random() - 0.5);
             const rightOrder = [...wireColors].sort(() => Math.random() - 0.5);
@@ -1964,8 +1853,6 @@
                 if (remaining <= 0) {
                     clearInterval(wireTimerInterval);
                     SoundSynth.playError();
-                    // 🆕 [IMPOSTOR DECOY MISSION]: a timed-out disguise attempt is a failure — exit instead of retrying,
-                    // since the cooldown is already burning and the impostor should be free to move on
                     if (impostorDecoyStationId) {
                         showSystemAlert("⏱ 위장 보수 작업 시간 초과! 덫을 설치하지 못했습니다.", "error");
                         impostorDecoyStationId = null;
@@ -1978,7 +1865,6 @@
             }, 1000);
         }
 
-        // Select Wire interactive match
         function selectWire(side, color, element) {
             if (side === 'left') {
                 selectedWireLeft = color;
@@ -1993,7 +1879,7 @@
                     document.getElementById('wire-connect-line').textContent = `${completedConnections}/${wireRequiredPairs} 연결 됨!`;
                     element.setAttribute('disabled', 'true');
                     element.classList.add('opacity-30');
-                    
+
                     const leftBtns = document.querySelectorAll('#wire-left-side button');
                     leftBtns.forEach(b => {
                         if (b.textContent.toLowerCase() === color) {
@@ -2021,7 +1907,6 @@
         }
 
         // Game 2: Simon Says sequence
-        // 🎚️ [DIFFICULTY UP]: 3 steps → 5~6 steps, speeds up each round, must clear 3 rounds in a row to finish
         function loadReactorMission(container) {
             simonRound = 0;
             simonRoundTarget = impostorDecoyStationId ? SIMON_TOTAL_ROUNDS_IMPOSTOR : SIMON_TOTAL_ROUNDS;
@@ -2030,7 +1915,7 @@
 
         function startSimonRound(container) {
             simonRound++;
-            const sequenceLength = 3 + simonRound; // round 1: 4, round 2: 5, round 3: 6 (eased from 5/6/7)
+            const sequenceLength = 3 + simonRound;
             simonSequence = Array.from({ length: sequenceLength }, () => Math.floor(Math.random() * 4));
             playerSequence = [];
 
@@ -2052,7 +1937,6 @@
         }
 
         // Game 3: Security Card Swipe
-        // 🎚️ [DIFFICULTY UP]: must clear ADMIN_TOTAL_ROUNDS in a row, valid timing window narrows each round
         function loadAdminMission(container) {
             adminRound = 0;
             adminRoundTarget = impostorDecoyStationId ? ADMIN_TOTAL_ROUNDS_IMPOSTOR : ADMIN_TOTAL_ROUNDS;
@@ -2066,7 +1950,7 @@
                     <span class="text-[9px] text-cyan-400 uppercase tracking-wider font-bold">라운드 ${adminRound} / ${adminRoundTarget}</span>
                     ${impostorDecoyStationId ? '<span class="text-[9px] text-red-400 font-bold">😈 위장 보수 작업 (간이 모드)</span>' : ''}
                     <span class="text-[9px] text-slate-500 uppercase">보안 리더기 수평 스와이프</span>
-                    
+
                     <!-- ID Card Drag Slot -->
                     <div class="w-full bg-slate-950 border border-slate-800 h-8 rounded-lg relative flex items-center overflow-hidden">
                         <div class="h-full bg-cyan-950 w-2 left-0 absolute"></div>
@@ -2090,8 +1974,7 @@
         }
 
         function playSimonSequence() {
-            // 🎚️ [DIFFICULTY UP]: playback speeds up each round (round 1: 400ms, round 2: 320ms, round 3: 260ms)
-            const stepDelay = Math.max(350, 400 - (simonRound - 1) * 25); // round 1: 400ms, round 2: 375ms, round 3: 350ms
+            const stepDelay = Math.max(350, 400 - (simonRound - 1) * 25);
             let delay = 0;
             simonSequence.forEach((val) => {
                 setTimeout(() => {
@@ -2118,7 +2001,6 @@
                 return;
             }
             if (playerSequence.length === simonSequence.length) {
-                // 🎚️ [DIFFICULTY UP]: must clear simonRoundTarget in a row to finish the mission
                 if (simonRound >= simonRoundTarget) {
                     handleMissionCompletion();
                 } else {
@@ -2141,7 +2023,6 @@
             swipeStart = 0;
             const f = document.getElementById('swipe-feedback');
 
-            // 🎚️ [DIFFICULTY UP]: target window narrows each round (round 1: 350-850ms, round 2: 400-750ms, round 3: 450-650ms)
             const windowHalfWidth = Math.max(100, 250 - (adminRound - 1) * 75);
             const center = 600;
             const minMs = center - windowHalfWidth;
@@ -2170,8 +2051,7 @@
             }
         }
 
-        // Game 4: Oxygen Generator Vault — memorize a number code, then enter it in the same order
-        // 🆕 [NEW MISSION]: round 1: 4-digit code shown 3.0s, round 2: 5-digit shown 2.4s, round 3: 6-digit shown 1.8s
+        // Game 4: Oxygen Generator Vault
         function loadOxygenMission(container) {
             oxygenRound = 0;
             oxygenRoundTarget = impostorDecoyStationId ? OXYGEN_TOTAL_ROUNDS_IMPOSTOR : OXYGEN_TOTAL_ROUNDS;
@@ -2180,7 +2060,7 @@
 
         function startOxygenRound(container) {
             oxygenRound++;
-            const codeLength = 3 + oxygenRound; // round 1: 4, round 2: 5, round 3: 6
+            const codeLength = 3 + oxygenRound;
             const memorizeSec = Math.max(1.8, 3.0 - (oxygenRound - 1) * 0.6);
             oxygenCode = Array.from({ length: codeLength }, () => Math.floor(Math.random() * 10));
             oxygenInput = [];
@@ -2210,7 +2090,7 @@
                 const display = document.getElementById('oxygen-code-display');
                 const inputDisplay = document.getElementById('oxygen-input-display');
                 const keypad = document.getElementById('oxygen-keypad');
-                if (!display) return; // mission was exited before timeout fired
+                if (!display) return;
                 display.classList.add('hidden');
                 inputDisplay.classList.remove('hidden');
                 keypad.classList.remove('hidden');
@@ -2226,8 +2106,6 @@
                 SoundSynth.playError();
                 showSystemAlert(`🔢 코드 불일치! 라운드 ${oxygenRound}를 다시 시도하십시오.`, "error");
                 const arena = document.getElementById('mission-game-arena');
-                // 🛡️ [FIX]: Retry the SAME round — decrement first so startOxygenRound's ++ brings us back
-                // to the same round number instead of advancing to the next one on failure.
                 oxygenRound--;
                 setTimeout(() => startOxygenRound(arena), 700);
                 return;
@@ -2259,28 +2137,18 @@
         }
 
         function handleMissionCompletion() {
-            // 🆕 [IMPOSTOR DECOY MISSION]: success here means "plant the trap", not "count toward repairs"
-            // (cooldown was already started the moment the impostor entered this mini-game, so no need to set it again)
+            // Impostor decoy success = plant the trap
             if (impostorDecoyStationId) {
                 const stationId = impostorDecoyStationId;
                 impostorDecoyStationId = null;
 
                 SoundSynth.playSuccess();
-                config.traps[stationId] = { active: true, placedBy: activePlayer ? activePlayer.id : 'HOST' };
+                const placedBy = activePlayer ? activePlayer.id : 'HOST';
+                config.traps[stationId] = { active: true, placedBy: placedBy };
 
-                // 🛡️ [FIX]: Broadcast the entire state instead of a single TRAP_PLACED event.
-                // Individual MQTT events were occasionally lost in transit (broker reliability issue),
-                // leaving crewmate devices with stale trap state (active: false) and no death trigger.
-                // STATE_SYNC is the authoritative full-state snapshot — if any device missed it,
-                // they'll request it again on reconnect via REQUEST_STATE anyway.
-                publishSyncEvent('STATE_SYNC', {
-                    players: config.players,
-                    impostorCount: config.impostorCount,
-                    missions: config.missions,
-                    traps: config.traps,
-                    gameState: gameState,
-                    deathLogs: config.deathLogs
-                });
+                // 🔧 [패치] 학생 기기가 전체 상태(STATE_SYNC)를 방송하던 것을 TRAP_PLACED 개별 이벤트로 교체.
+                // (QoS 1로 전송되므로 유실 위험이 낮고, 다른 기기의 진행도/생존/준비 상태를 덮어쓰지 않음)
+                publishSyncEvent('TRAP_PLACED', { stationId: stationId, placedBy: placedBy });
 
                 showSystemAlert(`😈 [위장 성공] ${getStationName(stationId)}에 오염 지뢰를 가설했습니다! (다음 설치까지 ${TRAP_COOLDOWN_SEC}초 대기)`, "error");
                 exitMission();
@@ -2288,11 +2156,8 @@
             }
 
             SoundSynth.playSuccess();
-            // 🛡️ [FIX]: Stamp a unique ID on this completion event so other devices can detect
-            // and skip it if they've already counted it — prevents the cascading double-count bug
-            // where Math.max() caused 28 independent counters to race each other to 100%.
             const missionEventId = `${activePlayer ? activePlayer.id : 'HOST'}_${Date.now()}`;
-            processedMissionEventIds.add(missionEventId); // mark as already counted on this device
+            processedMissionEventIds.add(missionEventId);
             config.missions.completedCount++;
             updateMissionGlobalProgressBar();
             publishSyncEvent('MISSION_COMPLETED', {
@@ -2302,7 +2167,6 @@
             exitMission();
         }
 
-        // 🛡️ [VISIBILITY PATCH]: Ensure lobby screen is hidden and mission screen is fully visible when activated
         function openMissionArena(stationId) {
             const screenLobby = document.getElementById('screen-lobby');
             const screenGame = document.getElementById('screen-game');
@@ -2312,11 +2176,9 @@
             const stationBadge = document.getElementById('mission-station-id');
             const arena = document.getElementById('mission-game-arena');
 
-            // Hide all other blocking interfaces
             if (screenLobby) screenLobby.classList.add('hidden');
             if (screenGame) screenGame.classList.add('hidden');
-            
-            // Show mission UI
+
             screenMission.classList.remove('hidden');
             const stationBadgeMap = {
                 MissionWire: "전기 배선실 (A1)",
@@ -2326,7 +2188,6 @@
             };
             stationBadge.textContent = stationBadgeMap[stationId] || stationId;
 
-            // Load selected game
             if (stationId === "MissionWire") {
                 currentName.textContent = "⚡ 전기 배선 매칭 수리";
                 currentDesc.textContent = "좌측 단자가 깜빡이면 알맞은 색 단자를 찾아 연결해 주세요.";
@@ -2346,15 +2207,11 @@
             }
         }
 
-        // 🛡️ [VISIBILITY PATCH]: Return to lobby view if game hasn't started, or game view if in progress
         function exitMission() {
-            // 🛡️ [FIX]: Clear any running wire-mission countdown so it can't fire after leaving the mission screen
             if (wireTimerInterval) {
                 clearInterval(wireTimerInterval);
                 wireTimerInterval = null;
             }
-            // 🆕 [IMPOSTOR DECOY MISSION]: Manually exiting mid-attempt is a failure too — no trap is planted,
-            // but the cooldown started on entry keeps running (already burned, by design)
             if (impostorDecoyStationId) {
                 impostorDecoyStationId = null;
             }
@@ -2434,11 +2291,10 @@
             });
         }
 
-        // 📡 [CRITICAL MULTI-BROWSER PATCH]: Inject active roomCode parameters when generating NFC tags
+        // 📡 Inject active roomCode parameters when generating NFC tags
         function updateNfcWritePreview() {
             const val = document.getElementById('nfc-write-type').value;
             const roomParam = roomCode ? `&room=${roomCode}` : '';
-            // Dynamically adapts NFC writer link to match exactly whatever hosting domain you deploy on (Netlify / Custom)
             const targetUrl = `${window.location.origin}${window.location.pathname}?tag=${val}${roomParam}`;
             document.getElementById('nfc-write-data').value = targetUrl;
         }
@@ -2472,7 +2328,7 @@
             renderSimulatedPlayersDock();
             SoundSynth.playSuccess();
 
-            // Update on other network clients too
+            // (GM 기기에서만 STATE_SYNC 전파됨 — 학생 폰에서 눌러도 다른 기기에는 반영되지 않음)
             publishSyncEvent('STATE_SYNC', {
                 players: config.players,
                 impostorCount: config.impostorCount,
@@ -2481,7 +2337,7 @@
                 gameState: gameState,
                 deathLogs: config.deathLogs
             });
-            
+
             showSystemAlert("가상 대원들이 무대에 모두 진입했습니다! 이제 [비행 개시] 버튼을 눌러 테스트를 시작하세요.", "info");
         }
 
@@ -2532,15 +2388,12 @@
             const totalPlayers = config.players.length;
             displayCount.textContent = totalPlayers;
 
-            // 🛡️ [FIX]: Reflect current total mission requirement in the setup modal
             const missionInput = document.getElementById('setup-total-missions');
             if (missionInput) missionInput.value = config.missions.totalRequired || 40;
 
-            // Generate balanced Impostor counts based on players scale
             const impSelect = document.getElementById('setup-impostor-count');
             impSelect.innerHTML = '';
 
-            // 🛡️ [FIX]: Always require at least 1 impostor (0 would break the game — "crewmates only" round)
             const maxBalanced = Math.max(1, Math.floor(totalPlayers / 2));
             for (let i = 1; i <= maxBalanced; i++) {
                 const opt = document.createElement('option');
@@ -2568,17 +2421,14 @@
         function adjustPlayersCount(delta) {
             let current = parseInt(document.getElementById('setup-player-count-display').textContent);
             current += delta;
-            if (current < 1) current = 1; // Solo tests allowed
+            if (current < 1) current = 1;
             if (current > 32) current = 32;
             document.getElementById('setup-player-count-display').textContent = current;
 
-            // Re-generate impostor select range dynamically
             const impSelect = document.getElementById('setup-impostor-count');
             const prevSel = parseInt(impSelect.value) || 0;
             impSelect.innerHTML = '';
 
-            // 🛡️ [FIX]: Require at least 1 impostor once there are 2+ players (0 would break the round).
-            // Solo (1 player) sandbox testing still allows 0 since a 1-impostor game isn't playable anyway.
             const minBalanced = current >= 2 ? 1 : 0;
             const maxBalanced = Math.max(minBalanced, Math.floor(current / 2));
             for (let i = minBalanced; i <= maxBalanced; i++) {
@@ -2589,7 +2439,6 @@
                 impSelect.appendChild(opt);
             }
 
-            // Recreate names inputs dynamically
             const container = document.getElementById('setup-names-container');
             container.innerHTML = '';
             for (let i = 0; i < current; i++) {
@@ -2604,14 +2453,12 @@
             }
         }
 
-        // 🚀 [FIX]: Actually apply the modal's settings (player count, names, impostor count, mission total)
+        // 🚀 Apply the modal's settings
         function applyNewGameSetup() {
             if (!isGM) {
                 showSystemAlert("GM 상황실에서만 세팅을 변경할 수 있습니다.", "error");
                 return;
             }
-            // 🛡️ [FIX]: Block mid-game setup changes — applying settings resets the entire game state,
-            // which would wipe all roles, traps, and mission progress unexpectedly while a round is live.
             if (gameState === "IN_GAME") {
                 showSystemAlert("⚠️ 게임이 진행 중입니다. 먼저 '대기실로 원상 복구'를 누른 뒤 세팅을 변경하세요.", "error");
                 return;
@@ -2619,26 +2466,23 @@
 
             const newCount = parseInt(document.getElementById('setup-player-count-display').textContent) || 1;
             let newImpostorCount = parseInt(document.getElementById('setup-impostor-count').value) || 0;
-            // 🛡️ [FIX]: Never allow a 0-impostor round once there are 2+ players — that's an unplayable "all crewmates" bug
             if (newCount >= 2 && newImpostorCount < 1) {
                 newImpostorCount = 1;
             }
             const missionInput = document.getElementById('setup-total-missions');
             const newTotalMissions = parseInt(missionInput ? missionInput.value : 40);
 
-            // Collect any edited nicknames from the modal's name inputs
             const newNames = [];
             for (let i = 0; i < newCount; i++) {
                 const input = document.getElementById(`setup-name-input-${i}`);
                 newNames.push(input && input.value.trim() ? input.value.trim() : `크루원 ${i + 1}`);
             }
 
-            // Rebuild player roster fresh at the new scale
+            // 🔧 [패치] impostorCount를 먼저 반영한 뒤 명단 재구성
+            config.impostorCount = newImpostorCount;
             initializeDefaultPlayers(newCount);
             config.players.forEach((p, idx) => { p.name = newNames[idx]; });
 
-            config.impostorCount = newImpostorCount;
-            // 🛡️ [FIX]: Guard against 0/empty/NaN total missions causing the instant-win bug
             config.missions.totalRequired = (Number.isFinite(newTotalMissions) && newTotalMissions > 0) ? newTotalMissions : 40;
             config.missions.completedCount = 0;
 
@@ -2647,7 +2491,6 @@
             localStorage.removeItem('nfc_active_player_id');
             saveConfigToLocalStorage();
 
-            // Broadcast the new settings to every connected device
             publishSyncEvent('GAME_RESET', {});
             publishSyncEvent('STATE_SYNC', {
                 players: config.players,
@@ -2672,6 +2515,7 @@
         function toggleSetupModal(isOpen) {
             const modal = document.getElementById('setup-modal');
             if (isOpen) {
+                if (!isGM) return; // 🔧 [패치] 학생 폰에서는 열리지 않음
                 initializeLobbySetup();
                 modal.classList.remove('hidden');
             } else {
@@ -2705,6 +2549,20 @@
                 box.className = "mb-4 bg-red-500/10 border border-red-500/30 rounded-xl p-3 flex items-start space-x-2 text-xs text-red-300";
             } else {
                 box.className = "mb-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3 flex items-start space-x-2 text-xs text-cyan-300";
+            }
+
+            // 🔧 [패치] 학생 폰(GM 패널이 숨겨진 상태)에서도 알림이 보이도록 상단 토스트로 표시
+            if (!isGM) {
+                const toast = document.getElementById('player-toast');
+                if (toast) {
+                    toast.textContent = text;
+                    toast.className = "fixed top-16 left-3 right-3 z-[60] rounded-xl p-3 text-xs font-semibold shadow-2xl border " +
+                        (type === "error"
+                            ? "bg-red-950 border-red-500/50 text-red-200"
+                            : "bg-cyan-950 border-cyan-500/50 text-cyan-200");
+                    if (toastTimer) clearTimeout(toastTimer);
+                    toastTimer = setTimeout(() => { toast.className = "hidden"; }, 3500);
+                }
             }
         }
 
